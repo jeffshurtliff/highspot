@@ -19,6 +19,43 @@ Unreleased
 
 Added
 =====
+* None yet.
+
+.. _unreleased-changed:
+
+Changed
+=======
+* None yet.
+
+.. _unreleased-fixed:
+
+Fixed
+=====
+* None yet.
+
+.. _unreleased-security:
+
+Security
+========
+* None yet.
+
+.. _relnotes-3-0-0:
+
+******************
+3.0.0 - 2026-12-13
+******************
+This release adds API key authentication, so users who sign in to Highspot with single sign-on (SSO) can use the
+SDK. It also adds support for Python 3.14 and 3.15. Python 3.10 or newer is required.
+
+.. important:: A ``401`` (unauthorized) response now raises
+               :py:exc:`highspot.errors.exceptions.APIAuthenticationError` rather than a JSON decoding error. Code
+               that caught the previous error should catch this exception (or its parent,
+               :py:exc:`highspot.errors.exceptions.APIRequestError`) instead.
+
+.. _release-3-0-0-added:
+
+Added
+=====
 * API key authentication. The ``Highspot`` object now accepts the ``api_key`` and ``api_secret`` arguments
   (the API client key and secret issued in Highspot under *Settings > Developer > Basics*) as an alternative to
   ``username`` and ``password``. (`#4 <https://github.com/jeffshurtliff/highspot/issues/4>`_)
@@ -37,7 +74,7 @@ Added
 * A GitHub Actions workflow that runs the test suite on Python 3.10 through 3.15 and checks the documentation and
   package builds.
 
-.. _unreleased-changed:
+.. _release-3-0-0-changed:
 
 Changed
 =======
@@ -49,19 +86,6 @@ Changed
   the installed package metadata, or from the ``pyproject.toml`` file when the package is not installed, so
   ``pyproject.toml`` is the single source of the version.
 * The :py:func:`highspot.utils.version.get_major_minor_version` function now accepts an optional full version.
-
-.. _unreleased-fixed:
-
-Fixed
-=====
-* ``highspot.__version__`` and the documentation now report the same version as the package metadata. Before
-  this fix they still reported ``2.0.1``.
-
-.. _unreleased-security:
-
-Security
-========
-* None yet.
 
 .. _relnotes-2-0-1:
 
