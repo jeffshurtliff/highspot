@@ -49,5 +49,5 @@ Docs are Sphinx (`docs/`, hosted on Read the Docs); the change log is `docs/chan
 
 ## Git
 
-- Work on a branch, not directly on `master`. Do not commit or push unless asked.
+- Work on a branch, not directly on `main`. Do not commit or push unless asked.
 - Commit messages use past tense ("Added ...", "Fixed ..."), are focused, and mention the file name where natural.
