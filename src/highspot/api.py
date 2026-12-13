@@ -4,7 +4,7 @@
 :Synopsis:          This module handles interactions with the Highspot REST API
 :Created By:        Jeff Shurtliff
 :Last Modified:     Jeff Shurtliff
-:Modified Date:     16 Oct 2022
+:Modified Date:     13 Dec 2026
 """
 
 import requests
@@ -27,7 +27,8 @@ def get_request_with_retries(hs_object, endpoint, return_json=True, verify_ssl=T
     :param verify_ssl: Determines if SSL verification should occur (``True`` by default)
     :type verify_ssl: bool
     :returns: The JSON data from the response or the raw :py:mod:`requests` response.
-    :raises: :py:exc:`highspot.errors.exceptions.APIConnectionError`
+    :raises: :py:exc:`highspot.errors.exceptions.APIConnectionError`,
+             :py:exc:`highspot.errors.exceptions.APIAuthenticationError`
     """
     # Construct the query URL
     endpoint = f'/{endpoint}' if not endpoint.startswith('/') else endpoint
@@ -37,13 +38,15 @@ def get_request_with_retries(hs_object, endpoint, return_json=True, verify_ssl=T
     retries, response = 0, None
     while retries <= 5:
         try:
-            response = requests.get(query_url, auth=hs_object.auth, verify=verify_ssl)
+            response = requests.get(query_url, auth=hs_object.auth, headers=hs_object.headers, verify=verify_ssl)
             break
         except Exception as exc_msg:
             _report_failed_attempt(exc_msg, 'get', retries)
             retries += 1
     if retries == 6:
         _raise_exception_for_repeated_timeouts()
+    if response.status_code == 401:
+        _raise_exception_for_failed_authentication(response)
     if return_json:
         response = response.json()
     return response
@@ -77,3 +80,16 @@ def _raise_exception_for_repeated_timeouts():
     _failure_msg = "The script was unable to complete successfully after five consecutive API timeouts. " + \
                    "Please run the script again or contact Highspot for further assistance."
     raise errors.exceptions.APIConnectionError(_failure_msg)
+
+
+def _raise_exception_for_failed_authentication(_response):
+    """This function raises an exception when the API rejects the credentials with a ``401`` response.
+
+    :param _response: The :py:mod:`requests` response returned by the API
+    :returns: None
+    :raises: :py:exc:`highspot.errors.exceptions.APIAuthenticationError`
+    """
+    _detail = _response.text.strip() if _response.text else 'No details were returned.'
+    _failure_msg = f"The API returned a 401 (Unauthorized) response: {_detail} " + \
+                   "Check the credentials and, when using an API key, the auth_type and base_url settings."
+    raise errors.exceptions.APIAuthenticationError(_failure_msg)

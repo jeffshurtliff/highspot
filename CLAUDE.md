@@ -20,12 +20,15 @@ Docs are Sphinx (`docs/`, hosted on Read the Docs); the change log is `docs/chan
 ## Environment and commands
 
 - Packaging and dependencies use **Poetry** (`pyproject.toml`, `poetry.lock`); `setup.py`/`setuptools` are gone.
-- Supported Python is `>=3.10,<3.14.0`. Use a supported interpreter (e.g. `poetry env use python3.13`).
+- Supported Python is `>=3.10` (CI covers 3.10–3.15). Use a supported interpreter (e.g. `poetry env use python3.13`).
 - Install: `poetry install --with dev`
 - Build: `poetry build` then `twine check dist/*`
 - Docs: `poetry run sphinx-build -b html docs docs/_build`
 - Add dependencies with `poetry add ...` / `poetry add --group dev ...`, not by hand-editing `poetry.lock`.
-- There are currently **no tests, linter config or CI**. Verify changes with an import/smoke test and the docs build.
+- Tests: `poetry run pytest`. The suite in `tests/` is fully offline: `responses` mocks every HTTP call (there are no
+  live Highspot credentials), so new tests must register mocked responses rather than call the API.
+- CI: `.github/workflows/tests.yml` runs the tests on Python 3.10–3.15 and checks the docs and package builds.
+  There is no linter config.
 
 ## Versioning
 

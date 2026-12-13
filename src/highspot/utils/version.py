@@ -13,7 +13,7 @@ from . import log_utils
 logger = log_utils.initialize_logging(__name__)
 
 # Define special and global variables
-__version__ = "2.0.1"
+__version__ = "3.0.0.dev0"
 
 
 def get_full_version():

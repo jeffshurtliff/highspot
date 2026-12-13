@@ -1,13 +1,70 @@
-##########
-Change Log
-##########
-This page documents the additions, changes, fixes, deprecations and removals made in each release.
+#########
+Changelog
+#########
+This project uses a curated changelog to highlight notable changes by release.
+Detailed commit history remains available in `GitHub <https://github.com/jeffshurtliff/highspot/commits/main>`_.
 
+The format is based on the `Keep a Changelog <https://keepachangelog.com/en/1.1.0/>`_ guidelines,
+and this project adheres to `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 
-*****
-2.0.1
-*****
-**Release Date:** 2026-12-13
+----
+
+.. _relnotes-unreleased:
+
+**********
+Unreleased
+**********
+
+.. _unreleased-added:
+
+Added
+=====
+* API key authentication. The ``Highspot`` object now accepts the ``api_key`` and ``api_secret`` arguments
+  (the API client key and secret issued in Highspot under *Settings > Developer > Basics*) as an alternative to
+  ``username`` and ``password``. (`#4 <https://github.com/jeffshurtliff/highspot/issues/4>`_)
+* The ``auth_type`` argument selects how the API key and secret are sent. By default (``basic``) they are sent
+  as HTTP Basic credentials. With ``headers``, they are sent in the request headers named by the
+  ``api_key_header`` and ``api_secret_header`` arguments.
+  (`#4 <https://github.com/jeffshurtliff/highspot/issues/4>`_)
+* The ``base_url`` argument connects to Highspot API hosts other than the default
+  ``https://api-su2.highspot.com``, such as tenants in other regions.
+* The :py:exc:`highspot.errors.exceptions.APIAuthenticationError` and
+  :py:exc:`highspot.errors.exceptions.InvalidAuthDataError` exceptions.
+* Support for Python 3.14 and 3.15.
+* An offline test suite (``pytest`` with mocked HTTP responses), which runs without a connection to Highspot.
+* A GitHub Actions workflow that runs the test suite on Python 3.10 through 3.15 and checks the documentation and
+  package builds.
+
+.. _unreleased-changed:
+
+Changed
+=======
+* The supported Python versions are now ``>=3.10`` with no upper limit.
+* A ``401`` (unauthorized) response now raises :py:exc:`highspot.errors.exceptions.APIAuthenticationError`
+  instead of a JSON decoding error.
+* The changelog is restructured to follow the Keep a Changelog format.
+
+.. _unreleased-fixed:
+
+Fixed
+=====
+* ``highspot.__version__`` and the documentation now report the same version as the package metadata. Before
+  this fix they still reported ``2.0.1``.
+
+.. _unreleased-security:
+
+Security
+========
+* None yet.
+
+.. _relnotes-2-0-1:
+
+******************
+2.0.1 - 2026-12-13
+******************
+This release raises the minimum ``certifi`` version so that installations use the current Mozilla CA bundle.
+
+.. _release-2-0-1-changed:
 
 Changed
 =======
@@ -15,14 +72,18 @@ Changed
   current Mozilla CA bundle. (`#6 <https://github.com/jeffshurtliff/highspot/pull/6>`_)
 * The ``requirements.txt`` file now matches the ``certifi`` minimum version defined in ``pyproject.toml``.
 
+.. _relnotes-2-0-0:
 
-*****
-2.0.0
-*****
-**Release Date:** 2026-09-24
+******************
+2.0.0 - 2026-09-24
+******************
+This release modernizes the packaging and raises the minimum dependency versions to address known security
+advisories. It requires Python 3.10 or newer.
 
 .. warning:: Version 2.0.0 and newer require Python 3.10 or newer. Version 1.0.0 is the final release that
              supports older Python versions.
+
+.. _release-2-0-0-changed:
 
 Changed
 =======
@@ -30,6 +91,8 @@ Changed
 * The minimum versions of the ``requests``, ``urllib3``, ``idna`` and ``certifi`` dependencies were raised to
   address known security advisories.
 * The project now uses ``poetry`` and ``pyproject.toml`` for packaging rather than ``setup.py`` and ``setuptools``.
+
+.. _release-2-0-0-removed:
 
 Removed
 =======
