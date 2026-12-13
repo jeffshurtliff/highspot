@@ -51,3 +51,7 @@ Docs are Sphinx (`docs/`, hosted on Read the Docs); the change log is `docs/chan
 
 - Work on a branch, not directly on `main`. Do not commit or push unless asked.
 - Commit messages use past tense ("Added ...", "Fixed ..."), are focused, and mention the file name where natural.
+
+## References
+
+- When present, refer to the vendor API specs and other relevant information in `local/vendor_docs/`.
