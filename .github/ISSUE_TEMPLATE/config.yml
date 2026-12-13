@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/jeffshurtliff/highspot/security/advisories/new
+    about: Report suspected vulnerabilities privately. Do not open a public issue or include API credentials or real Highspot data.
+  - name: Project Documentation
+    url: https://highspot.readthedocs.io/en/latest/
+    about: Primary documentation for the highspot project which includes usage instructions, references, and the change log.
