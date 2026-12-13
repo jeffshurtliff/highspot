@@ -11,4 +11,4 @@ urllib3>=2.7.0,<3
 idna>=3.15,<4
 
 # Minimum certifi version to address known certifi advisories and CA removals
-certifi>=2024.7.4
+certifi>=2026.10.19
