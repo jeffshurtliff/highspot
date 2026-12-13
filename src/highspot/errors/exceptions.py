@@ -4,7 +4,7 @@
 :Synopsis:          Collection of exception classes relating to the highspot library
 :Created By:        Jeff Shurtliff
 :Last Modified:     Jeff Shurtliff
-:Modified Date:     16 Oct 2022
+:Modified Date:     13 Dec 2026
 """
 
 #################
@@ -33,6 +33,16 @@ class MissingAuthDataError(HighspotError):
         else:
             custom_msg = f'The {args[0]} {default_msg.split("data ")[1]}'
             args = (custom_msg,)
+        super().__init__(*args)
+
+
+class InvalidAuthDataError(HighspotError):
+    """This exception is used when the authentication data that was supplied is invalid or conflicting."""
+    def __init__(self, *args, **kwargs):
+        """This method defines the default or custom message for the exception."""
+        default_msg = "The authentication data that was provided is invalid and a connection cannot be established."
+        if not (args or kwargs):
+            args = (default_msg,)
         super().__init__(*args)
 
 
@@ -129,6 +139,16 @@ class APIRequestError(HighspotError):
     def __init__(self, *args, **kwargs):
         """This method defines the default or custom message for the exception."""
         default_msg = "The API request did not return a successful response."
+        if not (args or kwargs):
+            args = (default_msg,)
+        super().__init__(*args)
+
+
+class APIAuthenticationError(APIRequestError):
+    """This exception is used when the API rejects the request because the credentials could not be authenticated."""
+    def __init__(self, *args, **kwargs):
+        """This method defines the default or custom message for the exception."""
+        default_msg = "The API request failed because the credentials could not be authenticated."
         if not (args or kwargs):
             args = (default_msg,)
         super().__init__(*args)

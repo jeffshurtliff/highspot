@@ -1,0 +1,75 @@
+# Offline test, documentation and packaging checks for the highspot package.
+# The tests mock all HTTP calls, so no Highspot credentials or network access to Highspot are needed.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          allow-prereleases: true
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Install the package and development dependencies
+        run: |
+          poetry env use python
+          poetry install --with dev
+      - name: Run the offline test suite
+        run: poetry run pytest
+
+  docs:
+    name: Documentation build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Install the package and development dependencies
+        run: |
+          poetry env use python
+          poetry install --with dev
+      - name: Build the documentation
+        run: poetry run sphinx-build -b html docs docs/_build
+
+  build:
+    name: Package build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Install the package and development dependencies
+        run: |
+          poetry env use python
+          poetry install --with dev
+      - name: Build the distributions
+        run: poetry build
+      - name: Check the distributions
+        run: poetry run twine check dist/*

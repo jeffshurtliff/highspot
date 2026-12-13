@@ -20,17 +20,21 @@ Docs are Sphinx (`docs/`, hosted on Read the Docs); the change log is `docs/chan
 ## Environment and commands
 
 - Packaging and dependencies use **Poetry** (`pyproject.toml`, `poetry.lock`); `setup.py`/`setuptools` are gone.
-- Supported Python is `>=3.10,<3.14.0`. Use a supported interpreter (e.g. `poetry env use python3.13`).
+- Supported Python is `>=3.10` (CI covers 3.10–3.15). Use a supported interpreter (e.g. `poetry env use python3.13`).
 - Install: `poetry install --with dev`
 - Build: `poetry build` then `twine check dist/*`
 - Docs: `poetry run sphinx-build -b html docs docs/_build`
 - Add dependencies with `poetry add ...` / `poetry add --group dev ...`, not by hand-editing `poetry.lock`.
-- There are currently **no tests, linter config or CI**. Verify changes with an import/smoke test and the docs build.
+- Tests: `poetry run pytest`. The suite in `tests/` is fully offline: `responses` mocks every HTTP call (there are no
+  live Highspot credentials), so new tests must register mocked responses rather than call the API.
+- CI: `.github/workflows/tests.yml` runs the tests on Python 3.10–3.15 and checks the docs and package builds.
+  There is no linter config.
 
 ## Versioning
 
-- The version is defined in two places that must be kept in sync: `pyproject.toml` and
-  `src/highspot/utils/version.py` (`__version__`, read by `docs/conf.py`).
+- The version is defined only in `pyproject.toml`. `src/highspot/utils/version.py` reads it from the installed
+  package metadata, or from `pyproject.toml` when the package is not installed (e.g. the Read the Docs build via
+  `docs/conf.py`). Do not hardcode a version in `version.py`.
 - Git tags use the bare version with no prefix (e.g. `2.0.0`), matching the author's other projects.
 - Releases are uploaded to PyPI by the maintainer. Do not publish to PyPI.
 
@@ -51,3 +55,7 @@ Docs are Sphinx (`docs/`, hosted on Read the Docs); the change log is `docs/chan
 
 - Work on a branch, not directly on `main`. Do not commit or push unless asked.
 - Commit messages use past tense ("Added ...", "Fixed ..."), are focused, and mention the file name where natural.
+
+## References
+
+- When present, refer to the vendor API specs and other relevant information in `local/vendor_docs/`.

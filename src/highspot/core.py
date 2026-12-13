@@ -4,7 +4,7 @@
 :Synopsis:          Defines the core highspot object used to interface with the Highspot API
 :Created By:        Jeff Shurtliff
 :Last Modified:     Jeff Shurtliff
-:Modified Date:     20 Oct 2022
+:Modified Date:     13 Dec 2026
 """
 
 from . import api
@@ -25,22 +25,53 @@ logger = log_utils.initialize_logging(__name__)
 class Highspot(object):
     """This is the class for the core object leveraged in this library."""
     # Define the function that initializes the object instance (i.e. instantiates the object)
-    def __init__(self, username=None, password=None, helper=None, api_version='0.5'):
-        """This method instantiates the core Fresh object."""
+    # Define the default API host used when a base URL is not provided
+    DEFAULT_BASE_URL = 'https://api-su2.highspot.com'
+
+    # Define the supported methods for sending the API key and secret
+    API_KEY_AUTH_TYPES = ('basic', 'headers')
+
+    def __init__(self, username=None, password=None, helper=None, api_version='0.5', api_key=None, api_secret=None,
+                 auth_type='basic', api_key_header=None, api_secret_header=None, base_url=None):
+        """This method instantiates the core Highspot object.
+
+        The object authenticates using either a ``username`` and ``password`` or an API client ``api_key`` and
+        ``api_secret`` (issued in Highspot under *Settings > Developer > Basics*), but not both.
+
+        :param username: The username for HTTP Basic authentication
+        :type username: str, None
+        :param password: The password for HTTP Basic authentication
+        :type password: str, None
+        :param helper: Reserved for future use
+        :param api_version: The Highspot API version to use (``0.5`` by default)
+        :type api_version: str
+        :param api_key: The API client key to use instead of a username
+        :type api_key: str, None
+        :param api_secret: The API client secret to use instead of a password
+        :type api_secret: str, None
+        :param auth_type: How the API key and secret are sent: ``basic`` (HTTP Basic credentials, the default) or
+                          ``headers`` (custom request headers named by ``api_key_header`` and ``api_secret_header``)
+        :type auth_type: str
+        :param api_key_header: The request header name for the API key (required when ``auth_type`` is ``headers``)
+        :type api_key_header: str, None
+        :param api_secret_header: The request header name for the API secret (required when ``auth_type`` is
+                                  ``headers``)
+        :type api_secret_header: str, None
+        :param base_url: The root URL of the Highspot API host (``https://api-su2.highspot.com`` by default)
+        :type base_url: str, None
+        :raises: :py:exc:`highspot.errors.exceptions.MissingAuthDataError`,
+                 :py:exc:`highspot.errors.exceptions.InvalidAuthDataError`
+        """
         # Define the current version
         self.version = version.get_full_version()
 
         # Define the base URL
-        self.base_url = f'https://api-su2.highspot.com/v{api_version}'
+        base_url = base_url.rstrip('/') if base_url else self.DEFAULT_BASE_URL
+        self.base_url = f'{base_url}/v{api_version}'
 
         # Configure the authentication
-        if not any((username, password)):
-            raise exceptions.MissingAuthDataError()
-        elif not username:
-            raise exceptions.MissingAuthDataError('username')
-        elif not password:
-            raise exceptions.MissingAuthDataError('password')
-        self.auth = (username, password)
+        self.auth, self.headers, self.auth_method = self._configure_auth(
+            username, password, api_key, api_secret, auth_type, api_key_header, api_secret_header)
 
         # Import inner object classes so their methods can be called from the primary object
         self.domain = self._import_domain_class()
@@ -50,6 +81,47 @@ class Highspot(object):
         self.requests = self._import_request_class()
         self.spots = self._import_spots_class()
         self.users = self._import_users_class()
+
+    @classmethod
+    def _configure_auth(cls, username, password, api_key, api_secret, auth_type, api_key_header, api_secret_header):
+        """This method validates the authentication data and returns the values used to authenticate API calls.
+
+        :returns: A tuple with the :py:mod:`requests` auth tuple (or ``None``), the authentication headers, and the
+                  authentication method (``password`` or ``api_key``)
+        :raises: :py:exc:`highspot.errors.exceptions.MissingAuthDataError`,
+                 :py:exc:`highspot.errors.exceptions.InvalidAuthDataError`
+        """
+        has_password_auth = any((username, password))
+        has_api_key_auth = any((api_key, api_secret))
+        if has_password_auth and has_api_key_auth:
+            raise exceptions.InvalidAuthDataError(
+                'Provide either a username and password or an API key and secret, not both.')
+        if not (has_password_auth or has_api_key_auth):
+            raise exceptions.MissingAuthDataError()
+
+        # Configure username and password authentication
+        if has_password_auth:
+            if not username:
+                raise exceptions.MissingAuthDataError('username')
+            elif not password:
+                raise exceptions.MissingAuthDataError('password')
+            return (username, password), {}, 'password'
+
+        # Configure API key authentication
+        if not api_key:
+            raise exceptions.MissingAuthDataError('api_key')
+        elif not api_secret:
+            raise exceptions.MissingAuthDataError('api_secret')
+        if auth_type not in cls.API_KEY_AUTH_TYPES:
+            raise exceptions.InvalidAuthDataError(
+                f"The auth_type '{auth_type}' is invalid. Use one of: {', '.join(cls.API_KEY_AUTH_TYPES)}")
+        if auth_type == 'basic':
+            return (api_key, api_secret), {}, 'api_key'
+        if not api_key_header:
+            raise exceptions.MissingAuthDataError('api_key_header')
+        elif not api_secret_header:
+            raise exceptions.MissingAuthDataError('api_secret_header')
+        return None, {api_key_header: api_key, api_secret_header: api_secret}, 'api_key'
 
     def _import_domain_class(self):
         """This method allows the :py:class:`highspot.core.Highspot.Domain` class to be utilized in the core object."""
