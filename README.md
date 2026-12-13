@@ -47,7 +47,7 @@ hs = Highspot(username='a1b2c3d4e5', password='abc123DEF456')
 ```
 
 ## License
-[MIT License](https://github.com/jeffshurtliff/highspot/blob/master/LICENSE)
+[MIT License](https://github.com/jeffshurtliff/highspot/blob/main/LICENSE)
 
 ## Changelog
 Refer to the [changelog](https://highspot.readthedocs.io/en/latest/changelog.html) for version change information.
