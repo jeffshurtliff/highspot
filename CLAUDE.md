@@ -32,8 +32,9 @@ Docs are Sphinx (`docs/`, hosted on Read the Docs); the change log is `docs/chan
 
 ## Versioning
 
-- The version is defined in two places that must be kept in sync: `pyproject.toml` and
-  `src/highspot/utils/version.py` (`__version__`, read by `docs/conf.py`).
+- The version is defined only in `pyproject.toml`. `src/highspot/utils/version.py` reads it from the installed
+  package metadata, or from `pyproject.toml` when the package is not installed (e.g. the Read the Docs build via
+  `docs/conf.py`). Do not hardcode a version in `version.py`.
 - Git tags use the bare version with no prefix (e.g. `2.0.0`), matching the author's other projects.
 - Releases are uploaded to PyPI by the maintainer. Do not publish to PyPI.
 

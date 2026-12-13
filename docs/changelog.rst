@@ -31,6 +31,8 @@ Added
 * The :py:exc:`highspot.errors.exceptions.APIAuthenticationError` and
   :py:exc:`highspot.errors.exceptions.InvalidAuthDataError` exceptions.
 * Support for Python 3.14 and 3.15.
+* The :py:func:`highspot.utils.version.get_version_from_pyproject` function, which reads the package version
+  from the ``pyproject.toml`` file.
 * An offline test suite (``pytest`` with mocked HTTP responses), which runs without a connection to Highspot.
 * A GitHub Actions workflow that runs the test suite on Python 3.10 through 3.15 and checks the documentation and
   package builds.
@@ -43,6 +45,10 @@ Changed
 * A ``401`` (unauthorized) response now raises :py:exc:`highspot.errors.exceptions.APIAuthenticationError`
   instead of a JSON decoding error.
 * The changelog is restructured to follow the Keep a Changelog format.
+* The package version is no longer hardcoded in the :py:mod:`highspot.utils.version` module. It is now read from
+  the installed package metadata, or from the ``pyproject.toml`` file when the package is not installed, so
+  ``pyproject.toml`` is the single source of the version.
+* The :py:func:`highspot.utils.version.get_major_minor_version` function now accepts an optional full version.
 
 .. _unreleased-fixed:
 
