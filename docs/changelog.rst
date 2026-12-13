@@ -5,6 +5,18 @@ This page documents the additions, changes, fixes, deprecations and removals mad
 
 
 *****
+2.0.1
+*****
+**Release Date:** 2026-12-13
+
+Changed
+=======
+* The minimum ``certifi`` version was raised from ``2024.7.4`` to ``2026.10.19`` so that installations use the
+  current Mozilla CA bundle. (`#6 <https://github.com/jeffshurtliff/highspot/pull/6>`_)
+* The ``requirements.txt`` file now matches the ``certifi`` minimum version defined in ``pyproject.toml``.
+
+
+*****
 2.0.0
 *****
 **Release Date:** 2026-09-24
